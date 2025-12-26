@@ -177,7 +177,7 @@ function deleteInvoice(invoiceNo){
                     { 
                     	'data': 'note',
                     	'render': function(data, type, row){
-                    		return '<button id="notes" onclick="alert(\''+data+'\')" class="sml-btn">Notes</button>'
+                    		return '<button id="notes" onclick="viewNotes(\''+data+'\')" class="sml-btn">Notes</button>'
                     	}	
                    	},
                    	{

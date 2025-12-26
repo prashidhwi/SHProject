@@ -35,6 +35,19 @@
 </style>
 <script type="text/javascript">
 $(document).ready(function(){
+	$(document).on("click", ".addBtn", function () {
+        let newRow = `
+            <div class="variantRow">
+                <input type="text" class="boxes" name="boxes[]" style="width: 50px;">&nbsp;x&nbsp;
+                <input type="text" class="pieces" name="pieces[]" style="width: 50px;">
+                <button type="button" class="removeBtn">−</button>
+            </div>
+        `;
+        $("#variantWrapper").append(newRow);
+    });	
+	$(document).on("click", ".removeBtn", function () {
+        $(this).closest(".variantRow").remove();
+    });
 	$('#invoiceDate').datepicker({
 // 		"minDate":new Date(),
 		"setDate": new Date(),
@@ -69,10 +82,15 @@ $(document).ready(function(){
 		}
 	});
 
+	$(document).on("input", ".pieces, .boxes", function () {
+        calculateTotalQty();
+    });
 	// Execute a function when the user releases a key on the keyboard
 	$("input").keyup(function(event) {
+		
 	  // Number 13 is the "Enter" key on the keyboard
 // 	  console.log("keyup");
+	  calculateTotalQty();
 	  if($('#qty').val() != "" && $('#amount').val() != ""){
 		  var total = $('#qty').val() * $('#amount').val();
 		  $('#itemTotal').html(total.toFixed(2));
@@ -85,6 +103,21 @@ $(document).ready(function(){
 	  }
 	});
 	
+	function calculateTotalQty(){
+		let totalQty = 0;
+		console.log("calculateTotalQty called")
+        $(".variantRow").each(function () {
+            let pieces = parseInt($(this).find(".pieces").val()) || 0;
+            let boxes  = parseInt($(this).find(".boxes").val()) || 0;
+			if(pieces>0 && boxes>0){
+	            totalQty += pieces * boxes;
+	            console.log("Total Qty = " + totalQty)
+			}
+        });
+		if(totalQty>0){
+        	$("#qty").val(totalQty);
+		}
+	}
 	
 	
 	$("#add").click(function(){
@@ -99,6 +132,20 @@ $(document).ready(function(){
 				  	$("#finalTotal").html(finalTotal.toFixed(2));
 				  	
 					$("#itemName"+i).html($("#itemName").val());
+					var piecesPerBoxes = "";
+					
+					$(".variantRow").each(function () {
+			            let pieces = parseInt($(this).find(".pieces").val()) || 0;
+			            let boxes  = parseInt($(this).find(".boxes").val()) || 0;
+			            if(pieces!=0 || boxes!=0){
+			            	if(piecesPerBoxes!=""){
+			            		piecesPerBoxes+=", "
+			           		}
+			            	piecesPerBoxes += boxes + " x " + pieces
+			            }
+					});
+					
+					$("#piecesPerBoxes"+i).html(piecesPerBoxes);
 					$("#details"+i).html($("#details").val());
 					$("#qty"+i).html($("#qty").val());
 					$("#amount"+i).html($("#amount").val());
@@ -119,6 +166,18 @@ $(document).ready(function(){
 				row += "<td id='verifiedCol"+rowCount+"' align='center'><input type='checkbox' id='verified" + rowCount + "' /></td>";
 				row +="<td id='itemName"+rowCount+"'>"+ $('#itemName').val() +"</td>";
 				row +="<td id='details"+rowCount+"'>"+ $('#details').val() +"</td>";
+				var piecesPerBoxes = "";
+				$(".variantRow").each(function () {
+		            let pieces = parseInt($(this).find(".pieces").val()) || 0;
+		            let boxes  = parseInt($(this).find(".boxes").val()) || 0;
+		            if(pieces!=0 || boxes!=0){
+		            	if(piecesPerBoxes!=""){
+		            		piecesPerBoxes+=", "
+		           		}
+		            	piecesPerBoxes += boxes + " x " + pieces
+		            }
+				});
+				row +="<td id='piecesPerBoxes"+rowCount+"'>"+ piecesPerBoxes +"</td>";
 				row +="<td id='qty"+rowCount+"'>"+ $('#qty').val() + "</td>";
 				row +="<td id='amount"+rowCount+"'>"+ $('#amount').val() + "</td>";
 				row +="<td style='text-align: right;' id='itemTotal"+rowCount+"'>"+ $('#itemTotal').html() + "</td>";
@@ -138,6 +197,13 @@ $(document).ready(function(){
 			$('#amount').val("");
 			$('#itemTotal').html("");
 			
+			// Keep only the first row
+		    $(".variantRow").not(":first").remove();
+
+		    // Clear inputs in the remaining row
+		    let firstRow = $(".variantRow").first();
+		    firstRow.find("input").val("");
+			
 		}
 		$('#itemName').focus();
 		
@@ -150,10 +216,40 @@ $(document).ready(function(){
 		});
 	});
 	
+	
+	
 	function invoiceRowClick(itemNumber){
 		$("#invoiceItem"+itemNumber).attr("style","background-color:#CCC;");
 		$("#itemName").val($("#itemName"+itemNumber).html().trim());
 		$("#details").val($("#details"+itemNumber).html().trim());
+		var piecesPerBoxesArray=$("#piecesPerBoxes"+itemNumber).html().trim().split(", ");
+		piecesPerBoxesArray.forEach((piecesPerBoxes, index, arr) => {
+			console.log("piecesPerBoxes = "+piecesPerBoxes);
+			console.log("index = "+index);
+			let boxes = piecesPerBoxes.split(" x ")[0];
+			let pieces = piecesPerBoxes.split(" x ")[1];
+			if(index > 0){
+				console.log("called if");
+				let newRow = `
+		            <div class="variantRow">
+		                <input type="text" class="boxes" name="boxes[]" style="width: 50px;">&nbsp;x&nbsp;
+		                <input type="text" class="pieces" name="pieces[]" style="width: 50px;">
+		                <button type="button" class="removeBtn">−</button>
+		            </div>
+		        `;
+		        $("#variantWrapper").append(newRow);
+		        let lastRow = $(".variantRow").last();
+		        lastRow.find(".pieces").val(pieces);
+		        lastRow.find(".boxes").val(boxes);
+			} else{
+				console.log("called else");
+				$(".variantRow").each(function () {
+		            $(this).find(".boxes").val(boxes);
+		            $(this).find(".pieces").val(pieces);
+				});
+			}
+		});
+		
 		$("#qty").val($("#qty"+itemNumber).html().trim());
 		$("#amount").val($("#amount"+itemNumber).html().trim());
 		$("#amount").keyup();
@@ -165,6 +261,33 @@ $(document).ready(function(){
 		$("#invoiceItem"+itemNumber).attr("style","background-color:#CCC;");
 		$("#itemName").val($("#itemName"+itemNumber).html().trim());
 		$("#details").val($("#details"+itemNumber).html().trim());
+		var piecesPerBoxesArray=$("#piecesPerBoxes"+itemNumber).html().trim().split(", ");
+		piecesPerBoxesArray.forEach((piecesPerBoxes, index, arr) => {
+			console.log("piecesPerBoxes = "+piecesPerBoxes);
+			console.log("index = "+index);
+			let boxes = piecesPerBoxes.split(" x ")[0];
+			let pieces = piecesPerBoxes.split(" x ")[1];
+			if(index > 0){
+				console.log("called if");
+				let newRow = `
+		            <div class="variantRow">
+		                <input type="text" class="boxes" name="boxes[]" style="width: 50px;">&nbsp;x&nbsp;
+		                <input type="text" class="pieces" name="pieces[]" style="width: 50px;">
+		                <button type="button" class="removeBtn">−</button>
+		            </div>
+		        `;
+		        $("#variantWrapper").append(newRow);
+		        let lastRow = $(".variantRow").last();
+		        lastRow.find(".pieces").val(pieces);
+		        lastRow.find(".boxes").val(boxes);
+			} else{
+				console.log("called else");
+				$(".variantRow").each(function () {
+		            $(this).find(".boxes").val(boxes);
+		            $(this).find(".pieces").val(pieces);
+				});
+			}
+		});
 		$("#qty").val($("#qty"+itemNumber).html().trim());
 		$("#amount").val($("#amount"+itemNumber).html().trim());
 		$("#amount").keyup();
@@ -224,13 +347,13 @@ $(document).ready(function(){
 	});
 	
 	$("#saveInvocie").click(function(){
-		saveInvoice(false);
+		saveInvoice(false,false);
 	});
 	$("#saveAndCloseInvocie").click(function(){
-		saveInvoice(true);
+		saveInvoice(true,false);
 	});
 	
-	function saveInvoice(isCancel){
+	function saveInvoice(isCancel,isPrint){
 		if($('#invoiceTable tr').length-2==0){
 			alert("Please add one item in the Invoice");
 			return;
@@ -264,7 +387,8 @@ $(document).ready(function(){
 					qty: 0,
 					amount: 0.0,
 					total: 0.0,
-					verified: false
+					verified: false,
+					piecesPerBoxes: ""
 			};
 // 			var invoicedtl = new Object(invoiceDetails);
 			if($("#itemName"+i).html()!=null && $("#itemName"+i).html()!=''){
@@ -272,6 +396,7 @@ $(document).ready(function(){
 				invoiceDetails.itemNo = i;
 				invoiceDetails.itemName = $("#itemName"+i).html();
 				invoiceDetails.details = $("#details"+i).html();
+				invoiceDetails.piecesPerBoxes = $("#piecesPerBoxes"+i).html();
 				invoiceDetails.qty = $("#qty"+i).html()
 				invoiceDetails.amount = $("#amount"+i).html();
 				invoiceDetails.total = $("#itemTotal"+i).html();
@@ -310,11 +435,30 @@ $(document).ready(function(){
 	            if(data!="Invoice Saved Successfully"){
 	          		alert(data);
 	            } else {
-					if(isCancel){
-						location="<%=context%>/invoice/view.do";	            	
-					} else {
-						location="<%=context%>/invoice/edit.do?invoiceNo="+$('#invoiceNo').html();
-					}
+	            	if(isPrint){
+	            		$.ajax({
+	            			url:"<%=context%>/invoice/print.do?invoiceNo=" + $('#invoiceNo').html(),
+	            			method:'get',
+	            			dataType : "html",
+	            	        success: function(data) {
+	            	        	console.log(data)
+	            				var printableHtml = data;
+	            				 var newWin=window.open('','Print-Window');
+	            		
+	            				  newWin.document.open();
+	            		
+	            				  newWin.document.write('<html><body onload="window.print()">'+printableHtml+'</body></html>');
+	            		
+	            				  newWin.document.close();
+	            	        }
+	            		});
+	            	} else {
+						if(isCancel){
+							location="<%=context%>/invoice/view.do";	            	
+						} else {
+							location="<%=context%>/invoice/edit.do?invoiceNo="+$('#invoiceNo').html();
+						}
+	            	}
 
 	            }
            	}
@@ -325,23 +469,7 @@ $(document).ready(function(){
 	}
 	
 	$("#printInvoice").click(function(){
-<%-- 		location = '<%=context %>/invoice/print.do?invoiceNo='+ $('#invoiceNo').html(); --%>
-		$.ajax({
-			url:"<%=context%>/invoice/print.do?invoiceNo=" + $('#invoiceNo').html(),
-			method:'get',
-			dataType : "html",
-	        success: function(data) {
-	        	console.log(data)
-				var printableHtml = data;
-				 var newWin=window.open('','Print-Window');
-		
-				  newWin.document.open();
-		
-				  newWin.document.write('<html><body onload="window.print()">'+printableHtml+'</body></html>');
-		
-				  newWin.document.close();
-	        }
-		});
+		saveInvoice(false,true);
 	});
 	
 	$("#customerName").focus();
@@ -406,8 +534,9 @@ $(document).ready(function(){
 												<tr><td colspan="6">&nbsp;</td></tr>
 												<tr style="margin-top: 20px;">
 													<td width="0%">&nbsp;</td>
-													<td width="30%">Item Name</td>
-													<td width="15%">Details</td>
+													<td width="20%">Item Name</td>
+													<td width="10%">Details</td>
+													<td width="15%">Boxes x Pieces</td>
 													<td width="15%">Qty</td>
 													<td width="15%">Price/Unit</td>
 													<td width="25%" style="text-align: right;">Total</td>
@@ -419,6 +548,20 @@ $(document).ready(function(){
 														style="width: 100%;" ${invoice.paid?'disabled':''}/></td>
 													<td><input type="text" id="details" name="details"
 														style="width: 90%;" ${invoice.paid?'disabled':''}/></td>
+													<td>
+														 <div id="variantWrapper">
+
+											                <div class="variantRow">
+											                    <input type="text" class="boxes" name="boxes[]" style="width: 50px;">&nbsp;x&nbsp;
+											                    <input type="text" class="pieces" name="pieces[]" style="width: 50px;">
+											                    <button type="button" class="addBtn">+</button>
+											                </div>
+											
+											            </div>
+													<%-- <input type="text" id="pieces" name="pieces"
+														style="width: 40px;"${invoice.paid?'disabled':''} />&nbsp;X&nbsp;<input type="text" id="box" name="box"
+														style="width: 40px;"${invoice.paid?'disabled':''} /> --%>
+														</td>
 													<td><input type="text" id="qty" name="qty"
 														style="width: 40px;"${invoice.paid?'disabled':''} /></td>
 													<td><input type="text" id="amount" name="amount"
@@ -440,6 +583,7 @@ $(document).ready(function(){
 													</c:if>
 													<th width="27%">Item Name</th>
 													<th width="15%">Details</th>
+													<th>Boxes x Pieces</th>
 													<th width="15%">Qty</th>
 													<th width="15%">Price/Unit</th>
 													<th width="19%" style="text-align: right;">Total</th>
@@ -456,6 +600,7 @@ $(document).ready(function(){
 															</c:if>
 															<td id="itemName${invoiceDetails.itemNo }">${invoiceDetails.itemName }</td>
 															<td id="details${invoiceDetails.itemNo }">${invoiceDetails.details }</td>
+															<td id="piecesPerBoxes${invoiceDetails.itemNo }">${invoiceDetails.piecesPerBoxes }</td>
 															<td id="qty${invoiceDetails.itemNo }">${invoiceDetails.qty }</td>
 															<td id="amount${invoiceDetails.itemNo }">${invoiceDetails.amount }</td>
 															<td style='text-align: right;'
@@ -496,7 +641,7 @@ $(document).ready(function(){
 												<td align="right" colspan="2" style="padding-top: 5;"><input type="button"
 													value="Save" id="saveInvocie" class="sub-btn" ${invoice.paid?'disabled':''}/>&nbsp;<input type="button"
 													value="Save & Close" id="saveAndCloseInvocie" class="sub-btn" ${invoice.paid?'disabled':''}/>&nbsp;<input type="button"
-													value="Print" id="printInvoice" class="sub-btn"/></td>
+													value="Save & Print" id="printInvoice" class="sub-btn"/></td>
 											</tr>
 										</table>
 										</div>

@@ -94,7 +94,7 @@ thead.report-header {
 								<tr class='invoiceItems'
 									id='invoiceItem${invoiceDetails.itemNo }'>
 									<td id="${invoiceDetails.itemNo }">${invoiceDetails.itemNo }</td>
-									<td id="itemName${invoiceDetails.itemNo }">${invoiceDetails.itemName }&nbsp;${invoiceDetails.details}</td>
+									<td id="itemName${invoiceDetails.itemNo }">${invoiceDetails.itemName }&nbsp;${invoiceDetails.details}&nbsp;${invoiceDetails.piecesPerBoxes}</td>
 									<td id="qty${invoiceDetails.itemNo }" style="text-align: right;">${invoiceDetails.qty }</td>
 									<td id="amount${invoiceDetails.itemNo }" style="text-align: right;"><fmt:formatNumber type="number" minFractionDigits="2" maxFractionDigits="2" value="${invoiceDetails.amount }" /></td>
 									<td style='text-align: right;'

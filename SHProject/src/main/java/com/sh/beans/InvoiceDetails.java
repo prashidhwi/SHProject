@@ -19,6 +19,7 @@ public class InvoiceDetails implements Serializable {
 	private float amount;
 	private float total;
 	private boolean isVerified;
+	private String piecesPerBoxes;
 	/**
 	 * @return the invoiceNo
 	 */
@@ -114,6 +115,18 @@ public class InvoiceDetails implements Serializable {
 	 */
 	public void setVerified(boolean isVerified) {
 		this.isVerified = isVerified;
+	}
+	/**
+	 * @return the piecesPerBoxes
+	 */
+	public String getPiecesPerBoxes() {
+		return piecesPerBoxes;
+	}
+	/**
+	 * @param piecesPerBoxes the piecesPerBoxes to set
+	 */
+	public void setPiecesPerBoxes(String piecesPerBoxes) {
+		this.piecesPerBoxes = piecesPerBoxes;
 	}
 
 }

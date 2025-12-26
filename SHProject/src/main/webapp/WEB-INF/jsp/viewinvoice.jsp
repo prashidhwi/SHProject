@@ -106,8 +106,9 @@ $(document).ready(function(){
 	}
 
 function viewNotes(id){
-	if($('#'+id).html()!=""){
-		alert($('#'+id).html());
+	console.log("id=" + id);
+	if($('#'+id).html().trim().length > 0){
+		alert($('#'+id).html().trim());
 	} else {
 		alert("No Notes");
 	}
