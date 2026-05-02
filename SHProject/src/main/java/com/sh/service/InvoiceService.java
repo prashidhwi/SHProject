@@ -3,13 +3,13 @@ package com.sh.service;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,7 +82,7 @@ public class InvoiceService {
 		return invoiceDao.getAllInvoices();
 	}
 
-	public Invoice getInvoice(int invoiceNo) {
+	public Invoice getInvoice(String invoiceNo) {
 		Invoice invoice = invoiceDao.getInvoiceByInvoiceNo(invoiceNo);
 		if (invoice != null) {
 			DateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
@@ -93,7 +93,7 @@ public class InvoiceService {
 		return invoice;
 	}
 
-	public String updateInvoicePaymentStatus(int invoiceNo, boolean isPaid) {
+	public String updateInvoicePaymentStatus(String invoiceNo, boolean isPaid) {
 		int updatePayment = invoiceDao.updateInvoicePaymentStatus(invoiceNo, isPaid);
 		if (updatePayment > 0) {
 			return "Invoice is marked as " + (isPaid ? "Paid" : "UnPaid");
@@ -102,9 +102,50 @@ public class InvoiceService {
 		}
 	}
 
-	public Integer getMaxInvoiceNumber() {
-		return invoiceDao.getMaxInvoiceNumber();
+	public String getMaxInvoiceNumber() {
+		String invoiceNo = invoiceDao.getMaxInvoiceNumber();
+		return getNextInvoice(invoiceNo);
 	}
+	
+	private String getNextInvoice(String current) {
+        if (current == null || current.isEmpty()) {
+            return "A001";
+        }
+
+        // Split prefix and number
+        String prefix = current.replaceAll("\\d", "");
+        String numberPart = current.replaceAll("\\D", "");
+
+        int number = Integer.parseInt(numberPart);
+
+        if (number < 999) {
+            return prefix + String.format("%03d", number + 1);
+        }
+
+        // rollover: 999 → next prefix + 001
+        String nextPrefix = incrementPrefix(prefix);
+        return nextPrefix + "001";
+    }
+
+    private String incrementPrefix(String prefix) {
+        char[] chars = prefix.toCharArray();
+        int i = chars.length - 1;
+
+        while (i >= 0) {
+            if (chars[i] == 'Z') {
+                chars[i] = 'A';
+                i--;
+            } else {
+                chars[i]++;
+                return new String(chars);
+            }
+        }
+
+        // all were 'Z' → increase length (Z → AA, ZZ → AAA)
+        char[] newChars = new char[chars.length + 1];
+        Arrays.fill(newChars, 'A');
+        return new String(newChars);
+    }
 
 	public List<Invoice> getUnPaidInvoicesByCustomer(Invoice invoice) {
 		return invoiceDao.getUnPaidInvoicesByCustomer(invoice.getCustomer(), invoice.getCity());
@@ -118,7 +159,7 @@ public class InvoiceService {
 		return invoiceDao.getInvoicesByCity(city);
 	}
 
-	public void deleteInvoice(int invoiceNo) {
+	public void deleteInvoice(String invoiceNo) {
 		Invoice invoice = invoiceDao.getInvoiceByInvoiceNo(invoiceNo);
 		if (null != invoice && !invoice.isPaid()) {
 			List<InvoiceDetails> invoiceDetailList = invoiceDao.getInvoiceDetailsByInvoiceNo(invoiceNo);

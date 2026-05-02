@@ -74,7 +74,7 @@ $(document).ready(function(){
 });
 	function updatePaymentStatus(invoiceNo,isPaid,event){
 		var invoice = {
-				invoiceNo: 0,
+				invoiceNo: "",
 				customer: "",
 				city: "",
 				invDate: "",

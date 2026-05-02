@@ -27,7 +27,7 @@
 <script type="text/javascript">
 	function updatePaymentStatus(invoiceNo,isPaid,event){
 		var invoice = {
-				invoiceNo: 0,
+				invoiceNo: "",
 				customer: "",
 				city: "",
 				invDate: "",
@@ -221,7 +221,7 @@ function deleteInvoice(invoiceNo){
         				"className": "center-align"
         			}
         		],
-        		"order": [[ 5, "desc" ]],
+        		"order": [[ 5, "desc" ],[ 0	, "desc" ]],
         		"responsive":true,
         		"autoWidth": false, // Prevents automatic column sizing to maintain 100% width
         	    "width": "100%"

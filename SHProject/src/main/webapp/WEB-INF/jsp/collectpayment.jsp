@@ -46,7 +46,7 @@
 				$("#city").val(ui.item.label.split(" | ")[1]);
 				
 				var invoice = {
-						invoiceNo: 0,
+						invoiceNo: "",
 						customer: ui.item.label.split(" | ")[0],
 						city: ui.item.label.split(" | ")[1],
 						invDate: "",
@@ -107,7 +107,7 @@
 	function updatePaymentStatus(invoiceNo,isPaid,event){
 		event.preventDefault();
 		var invoice = {
-				invoiceNo: 0,
+				invoiceNo: "",
 				customer: "",
 				city: "",
 				invDate: "",

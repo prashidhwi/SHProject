@@ -361,7 +361,7 @@ $(document).ready(function(){
 		}
 		
 		var invoice = {
-				invoiceNo: 0,
+				invoiceNo: "",
 				customer: "",
 				city: "",
 				invDate: "",
@@ -380,7 +380,7 @@ $(document).ready(function(){
 		var isAllVerified = true;
 		for(var i=1;i<=$('#invoiceTable tr').length-2;i++){
 			var invoiceDetails = {
-					invoiceNo: 0,
+					invoiceNo: "",
 					itemNo: 0,
 					itemName: "",
 					details: "",

@@ -11,7 +11,7 @@ import java.io.Serializable;
  */
 public class InvoiceDetails implements Serializable {
 	
-	private int invoiceNo;
+	private String invoiceNo;
 	private int itemNo;
 	private String itemName;
 	private String details;
@@ -23,13 +23,13 @@ public class InvoiceDetails implements Serializable {
 	/**
 	 * @return the invoiceNo
 	 */
-	public int getInvoiceNo() {
+	public String getInvoiceNo() {
 		return invoiceNo;
 	}
 	/**
 	 * @param invoiceNo the invoiceNo to set
 	 */
-	public void setInvoiceNo(int invoiceNo) {
+	public void setInvoiceNo(String invoiceNo) {
 		this.invoiceNo = invoiceNo;
 	}
 	/**

@@ -109,7 +109,7 @@
 	function updatePaymentStatus(invoiceNo,isPaid,event){
 		event.preventDefault();
 		var invoice = {
-				invoiceNo: 0,
+				invoiceNo: "",
 				customer: "",
 				city: "",
 				invDate: "",

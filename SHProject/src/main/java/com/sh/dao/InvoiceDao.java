@@ -15,10 +15,13 @@ import com.sh.beans.InvoiceDetails;
 @Repository("invoiceDao")
 public class InvoiceDao extends BaseJdbcDaoSupport {
 
-	public Integer getMaxInvoiceNumber() {
-		String sql = "select max(invoice_no) from invoice";
+	public String getMaxInvoiceNumber() {
+		String sql = "SELECT invoice_no "
+				+ "FROM invoice "
+				+ "ORDER BY invoice_no DESC "
+				+ "LIMIT 1";
 
-		return getJdbcTemplate().queryForObject(sql, Integer.class);
+		return getJdbcTemplate().queryForObject(sql, String.class);
 	}
 
 	public int[] insertInvoiceDetails(List<InvoiceDetails> invoiceDetails) {
@@ -46,23 +49,23 @@ public class InvoiceDao extends BaseJdbcDaoSupport {
 		return getJdbcTemplate().query(sql, new BeanPropertyRowMapper<Invoice>(Invoice.class));
 	}
 
-	public Invoice getInvoiceByInvoiceNo(int invoiceNo) {
+	public Invoice getInvoiceByInvoiceNo(String invoiceNo) {
 		String sql = "select invoice_no as invoiceNo,customer,city,invoice_date as invoiceDate,grand_total as grandTotal,paid as paid,receipt_id as receiptId,notes as note from invoice where invoice_no=? and status>0";
 		return getJdbcTemplate().queryForObject(sql, new Object[] { invoiceNo },
 				new BeanPropertyRowMapper<Invoice>(Invoice.class));
 	}
 
-	public List<InvoiceDetails> getInvoiceDetailsByInvoiceNo(int invoiceNo) {
+	public List<InvoiceDetails> getInvoiceDetailsByInvoiceNo(String invoiceNo) {
 		String sql = "select invoice_no as invoiceNo,item_no as itemNo,item_name as itemName,details,qty,amount,total,verified,pieces_per_boxes from invoice_details where invoice_no=? and status>0 order by item_no";
 		return getJdbcTemplate().query(sql, new Object[] { invoiceNo },
 				new BeanPropertyRowMapper<InvoiceDetails>(InvoiceDetails.class));
 	}
 
-	public void deleteInvoiceDetails(int invoiceNo) {
+	public void deleteInvoiceDetails(String invoiceNo) {
 		getJdbcTemplate().update("delete from invoice_details where invoice_no=?", invoiceNo);
 	}
 
-	public void deleteInvoice(int invoiceNo) {
+	public void deleteInvoice(String invoiceNo) {
 		getJdbcTemplate().update("update invoice_details set status=0 where invoice_no=?", invoiceNo);
 		getJdbcTemplate().update("update invoice set status=0 where invoice_no=?", invoiceNo);
 	}
@@ -75,7 +78,7 @@ public class InvoiceDao extends BaseJdbcDaoSupport {
 		return getJdbcTemplate().update(sql, params);
 	}
 
-	public int updateInvoicePaymentStatus(int invoiceNo, boolean isPaid) {
+	public int updateInvoicePaymentStatus(String invoiceNo, boolean isPaid) {
 		return getJdbcTemplate().update("update invoice set paid=? where invoice_no=?",
 				new Object[] { isPaid, invoiceNo });
 	}

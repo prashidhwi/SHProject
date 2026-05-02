@@ -39,12 +39,8 @@ public class InvoiceController {
 	public String viewInvoice(Model m) {
 		// List<Customer> list=customerDao.getCustomer();
 		// m.addAttribute("list",list);
-		Integer maxInvoiceNumber = invoiceService.getMaxInvoiceNumber();
-		if(maxInvoiceNumber!=null){
-			maxInvoiceNumber++;
-		} else {
-			maxInvoiceNumber = 1;
-		}
+		String maxInvoiceNumber = invoiceService.getMaxInvoiceNumber();
+		
 		m.addAttribute("invoiceNumber",maxInvoiceNumber);
 		return "invoice";
 	}
@@ -82,14 +78,14 @@ public class InvoiceController {
 	}
 	
 	@RequestMapping(value="/edit", method = RequestMethod.GET)  
-    public String edit(@RequestParam(value="invoiceNo") int invoiceNo, Model model){  
+    public String edit(@RequestParam(value="invoiceNo") String invoiceNo, Model model){  
 		model.addAttribute("invoice", invoiceService.getInvoice(invoiceNo));
 		model.addAttribute("editFlag", true);
 		return "invoice";
 	}
 	
 	 @RequestMapping(value="/delete",method = RequestMethod.GET)  
-    public String delete(@RequestParam(value="invoiceNo") int invoiceNo, Model model){  
+    public String delete(@RequestParam(value="invoiceNo") String invoiceNo, Model model){  
         invoiceService.deleteInvoice(invoiceNo);  
         return "redirect:/invoice/view.do";  
     }   
@@ -110,7 +106,7 @@ public class InvoiceController {
 	}
 	
 	@RequestMapping(value="/print", method = RequestMethod.GET)  
-    public String print(@RequestParam(value="invoiceNo") int invoiceNo, Model model){
+    public String print(@RequestParam(value="invoiceNo") String invoiceNo, Model model){
 		Invoice invoice = invoiceService.getInvoice(invoiceNo);
 		if (null != invoice) {
 			model.addAttribute("invoice", invoice);
