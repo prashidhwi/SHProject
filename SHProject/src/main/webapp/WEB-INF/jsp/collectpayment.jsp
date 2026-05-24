@@ -75,7 +75,7 @@
 			        		row += "<td>" + value.customer + "</td>"
 			        		row += "<td>" + value.city + "</td>"
 			        		row += "<td style='text-align: right;'>"+parseFloat(value.grandTotal).toFixed(2)+"</td>";
-			        		row += "<td align='center'><input type='checkbox' id='isPaid' " + (value.paid?'checked':'') + " onchange='updatePaymentStatus("+ value.invoiceNo +",this.checked,event)' /></td>";
+			        		row += "<td align='center'><input type='checkbox' id='isPaid' " + (value.paid?'checked':'') + " onchange='updatePaymentStatus(\""+ value.invoiceNo +"\",this.checked,event)' /></td>";
 			        		row += "<td>" + value.invDate + "</td>";
 			        		row += "<td>" + value.receiptId + "</td>"
 			        		row += "<td>" + value.note + "</td>"
@@ -90,7 +90,7 @@
 			        	totalRow += "<td>&nbsp;</td>";
 			        	totalRow += "<td id='grandTotal' style='text-align: right;'><strong>"+parseFloat(grandTotal).toFixed(2)+"</strong></td>";
 			        	totalRow += "<td>&nbsp;</td>";
-			        	totalRow += "<td>&nbsp;</td>";
+			        	totalRow += "<td>&nbsp;</td>"
 			        	totalRow += "<td>&nbsp;</td>";
 			        	totalRow += "<td>&nbsp;</td>";
 			        	totalRow += "</tr>";

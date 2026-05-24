@@ -148,6 +148,41 @@ function deleteInvoice(invoiceNo){
 </div>
 <script type="text/javascript">
         $(document).ready(function () {
+        	jQuery.extend(jQuery.fn.dataTable.ext.type.order, {
+        	    "mixed-desc-pre": function (data) {
+        	        if (!data) return '';
+
+        	        // Trim spaces
+        	        data = data.toString().trim();
+
+        	        // Check if pure number
+        	        if (/^\d+$/.test(data)) {
+        	            return {
+        	                type: 'number',
+        	                value: parseInt(data, 10)
+        	            };
+        	        } else {
+        	            return {
+        	                type: 'string',
+        	                value: data.toLowerCase()
+        	            };
+        	        }
+        	    },
+
+        	    "mixed-desc-asc": function (a, b) {
+        	        if (a.type === b.type) {
+        	            return a.value < b.value ? -1 : (a.value > b.value ? 1 : 0);
+        	        }
+        	        return a.type === 'number' ? -1 : 1;
+        	    },
+
+        	    "mixed-desc-desc": function (a, b) {
+        	        if (a.type === b.type) {
+        	            return a.value > b.value ? -1 : (a.value < b.value ? 1 : 0);
+        	        }
+        	        return a.type === 'number' ? -1 : 1;
+        	    }
+        	});
             $('#invoiceTable').DataTable({
                 'processing': true,
                 'serverSide': true,
@@ -163,7 +198,7 @@ function deleteInvoice(invoiceNo){
                     { 'data': 'grandTotal' },
                     { 'data': 'isPaid',
                     	'render': function(data, type, row){
-                    		return '<input type="checkbox" id="isPaid" '+(data?'checked':'')+' onchange="updatePaymentStatus('+row.invoiceNo+',this.checked,event)" />'
+                    		return '<input type="checkbox" id="isPaid" '+(data?'checked':'')+' onchange="updatePaymentStatus(\''+row.invoiceNo+'\',this.checked,event)" />'
                     	}
                     },
                     { 'data': 'invoiceDate',
@@ -183,7 +218,7 @@ function deleteInvoice(invoiceNo){
                    	{
                    		'data': 'invoiceNo',
                    		'render': function(data, type, row){
-                   			return '<input type="button" value="Print" id="printInvoice" class="sml-btn" onclick="printInvoice('+data+')"/>';
+                   			return '<input type="button" value="Print" id="printInvoice" class="sml-btn" onclick="printInvoice(\''+data+'\')"/>';
                    		}
                    	},
                    	{
@@ -195,11 +230,15 @@ function deleteInvoice(invoiceNo){
                    	{
                    		'data': 'invoiceNo',
                    		'render': function(data, type, row){
-                   			return '<a href="#" onclick="deleteInvoice('+data+')"><img alt="Delete" src="<%=context%>/images/icn_remove.png" width="24px" /></a>';
+                   			return '<a href="#" onclick="deleteInvoice(\''+data+'\')"><img alt="Delete" src="<%=context%>/images/icn_remove.png" width="24px" /></a>';
                    		}
                    	}
                 ],
                 'columnDefs' : [
+                	{
+                        "targets": 0, // your invoice column index
+                        "type": 'mixed-desc'
+                    },
         			{
         				"targets": 3,
         				"className": "right-align"

@@ -197,7 +197,7 @@ function updatePaymentStatus(invoiceNo,isPaid,event){
 		        		invoiceTable.row.add([
 		        			value.invoiceNo,
 		        			parseFloat(value.grandTotal).toFixed(2),
-		        			"<input type='checkbox' id='isPaid' " + (value.isPaid?'checked':'') + " onchange='updatePaymentStatus("+ value.invoiceNo +",this.checked,event)' " + (value.isPaid?'disabled':'') + " />",
+		        			"<input type='checkbox' id='isPaid' " + (value.isPaid?'checked':'') + " onchange='updatePaymentStatus(\""+ value.invoiceNo +"\",this.checked,event)' " + (value.isPaid?'disabled':'') + " />",
 		        			value.invDate
 		        		]).draw();
 		        	});
