@@ -27,7 +27,7 @@
 #multiple a{ color:#ffffff;}
 #multiple a:hover{ text-decoration:none; background:#8b8379}
 
-#multiple a span{ margin-right:18px; float:left; width:40px;}
+#multiple a span{ margin-right:18px; float:left; width:150px;}
 #multiple a span img{ max-width:100%;}
 section.open a{ background:#8b8379;}
 #multiple section article {
@@ -38,7 +38,7 @@ section.open a{ background:#8b8379;}
 #multiple section div article a{    color: #ffffff;
 	font-size:16px; line-height:31px;
 }
-#multiple section div article a span{ width:30px; float:left; margin:0px 20px 0 0; }
+#multiple section div article a span{ /* width:30px; */ float:left; margin:0px 20px 0 0; }
 #multiple section div article a span img{ max-width:100%;}
 [data-content] [data-accordion] {
     border: 0;
